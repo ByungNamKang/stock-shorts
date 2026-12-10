@@ -1,0 +1,11 @@
+yfinance>=0.2.50
+feedparser>=6.0
+edge-tts>=7.0
+requests>=2.31
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+Pillow>=10.0
+google-api-python-client>=2.100
+google-auth>=2.25
+google-auth-oauthlib>=1.2

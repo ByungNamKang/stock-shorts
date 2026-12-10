@@ -34,7 +34,7 @@ TTS_RATE = "+12%"                          # 쇼츠용으로 약간 빠르게
 
 # 업로드 설정
 PRIVACY_STATUS = os.getenv("PRIVACY_STATUS", "private")   # 심사 전 API 프로젝트는 어차피 비공개로 고정됨
-STAGGER_HOURS = float(os.getenv("STAGGER_HOURS", "0"))     # >0 이면 공개 예약 시간을 이 간격으로 분산(심사 통과 후 사용)
+STAGGER_HOURS = float(os.getenv("STAGGER_HOURS") or "0")     # >0 이면 공개 예약 시간을 이 간격으로 분산(심사 통과 후 사용)
 CATEGORY_ID = "25"                         # 뉴스/정치 (교육은 "27")
 
 DISCLAIMER = "본 영상은 정보 제공 목적이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다."

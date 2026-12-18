@@ -1,0 +1,14 @@
+@'
+output/
+client_secret*.json
+token*.json
+credentials*.json
+*.env
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+'@ | Set-Content .gitignore

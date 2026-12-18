@@ -1,0 +1,53 @@
+name: daily-stock-shorts
+
+on:
+  schedule:
+    - cron: "40 7 * * 1-5"   # 평일 16:40 KST (UTC 07:40), 국내 장 마감 후
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "유튜브에 업로드할까요? (false면 영상만 만들어 Artifacts로 저장)"
+        type: boolean
+        default: false
+      force:
+        description: "휴장일이어도 실행"
+        type: boolean
+        default: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+      - name: Generate (and upload)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS }}
+          STAGGER_HOURS: ${{ vars.STAGGER_HOURS }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" != "true" ]; then ARGS="$ARGS --no-upload"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          python main.py $ARGS
+      - name: Keep videos for 3 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-${{ github.run_number }}
+          path: |
+            output/*.mp4
+            output/report.json
+          retention-days: 3

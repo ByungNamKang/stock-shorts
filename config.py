@@ -27,17 +27,30 @@ WATCHLIST = {
 }
 
 # 무료 API / 도구 설정
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")  # AI Studio에 보이는 무료 모델 ID로 바꿔도 됨
+def env(name, default):
+    """GitHub Actions는 등록 안 한 변수도 빈 문자열로 넘기므로, 빈 값이면 기본값 사용."""
+    v = (os.getenv(name) or "").strip()
+    return v if v else default
+
+
+GEMINI_MODEL = env("GEMINI_MODEL", "gemini-flash-latest")  # AI Studio 무료 모델 ID
 GEMINI_SLEEP_SEC = 15                      # 무료 등급 분당 요청 제한 대비 대기
-TTS_VOICE = os.getenv("TTS_VOICE", "ko-KR-InJoonNeural")   # 여성: ko-KR-SunHiNeural
+TTS_VOICE = env("TTS_VOICE", "ko-KR-InJoonNeural")   # 여성: ko-KR-SunHiNeural
 TTS_RATE = "+12%"                          # 쇼츠용으로 약간 빠르게
 
 # 업로드 설정
-PRIVACY_STATUS = os.getenv("PRIVACY_STATUS", "private")   # 심사 전 API 프로젝트는 어차피 비공개로 고정됨
-STAGGER_HOURS = float(os.getenv("STAGGER_HOURS", "0"))     # >0 이면 공개 예약 시간을 이 간격으로 분산(심사 통과 후 사용)
+PRIVACY_STATUS = env("PRIVACY_STATUS", "private").lower()
+if PRIVACY_STATUS not in ("private", "unlisted", "public"):
+    PRIVACY_STATUS = "private"
+
+try:
+    STAGGER_HOURS = float(env("STAGGER_HOURS", "0"))
+except ValueError:
+    STAGGER_HOURS = 0.0
+    
 CATEGORY_ID = "25"                         # 뉴스/정치 (교육은 "27")
 
 DISCLAIMER = "본 영상은 정보 제공 목적이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다."
 
 W, H = 1080, 1920
-OUT_DIR = os.getenv("OUT_DIR", "output")
+OUT_DIR = env("OUT_DIR", "output")
